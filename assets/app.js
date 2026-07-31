@@ -1,5 +1,5 @@
 /*
- * California MeshCore repeater settings generator. No dependencies.
+ * Nevada MeshCore repeater settings generator. No dependencies.
  *
  * The whole file runs inside RegionData.ready: the tree is a JSON file the page
  * fetches, so there is nothing to configure until it arrives. That callback is
@@ -118,7 +118,7 @@ window.RegionData.ready(function (DATA) {
 
   // Nearest ancestor first, which is the order that tells two same-named places
   // apart. A top-level place has no ancestor inside the tree, so it borrows the
-  // last root token: "California region" rather than a blank.
+  // last root token: "Nevada region" rather than a blank.
   function contextFor(node) {
     if (node.trail.length) {
       return node.trail.slice().reverse().map(function (code) {
@@ -1020,7 +1020,7 @@ window.RegionData.ready(function (DATA) {
     if (c.dutycycle) {
       els.dutyHint.textContent =
         "The US 902–928 MHz ISM band has no duty cycle restriction, so 100 (no limit) is " +
-        "the normal California setting. Default is 50.";
+        "the normal Nevada setting. Default is 50.";
     } else {
       els.dutyHint.textContent =
         "On this firmware the duty cycle is set indirectly with set af, which allows only " +

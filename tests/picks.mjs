@@ -28,59 +28,59 @@ async function only(...codes) {
 
 /* ---------- one of each level ---------- */
 
-await only("cc");
+await only("sounev");
 check("a region alone gives a region chain",
-  (await defs())[0] === "region def west ca cc", await cmds());
+  (await defs())[0] === "region def west nv sounev", await cmds());
 check("nothing is generated before anything is picked", true);
 
-await tick(page, "slo");
+await tick(page, "cla");
 check("adding a county deepens the chain",
-  (await defs())[0] === "region def west ca cc slo", await cmds());
+  (await defs())[0] === "region def west nv sounev cla", await cmds());
 
-await tick(page, "prb");
+await tick(page, "lasveg");
 check("adding an area deepens it again",
-  (await defs())[0] === "region def west ca cc slo prb", await cmds());
+  (await defs())[0] === "region def west nv sounev cla lasveg", await cmds());
 
 /* ---------- several at the deepest level ---------- */
 
-await tick(page, "slc");
+await tick(page, "hen");
 check("two areas share their ancestry on one line",
-  (await defs())[0] === "region def west ca cc slo prb|slo slc", await cmds());
+  (await defs())[0] === "region def west nv sounev cla lasveg|cla hen", await cmds());
 check("one def line, not two", (await defs()).length === 1, JSON.stringify(await defs()));
 
 const verifyText = await page.textContent("#verify-block");
 check("both leaves are verified",
-  verifyText.includes("region get prb") && verifyText.includes("region get slc"), verifyText);
+  verifyText.includes("region get lasveg") && verifyText.includes("region get hen"), verifyText);
 check("carrying several is explained where they are picked",
   /Carrying 2 places/.test(await page.textContent("#pick-note")),
   await page.textContent("#pick-note"));
 
 /* ---------- across a county, and across a region ---------- */
 
-await only("cc", "sfb", "slo", "ala", "prb", "oak");
+await only("sounev", "wesnev", "easnev", "cla", "was", "lasveg", "ren");
 check("counties from every ticked region are shown", (await rows(1)) > 12,
   String(await rows(1)));
 check("areas from every ticked county are shown",
-  (await page.$$eval('.picker input[data-code="oak"]', (n) => n.length)) === 1);
+  (await page.$$eval('.picker input[data-code="ren"]', (n) => n.length)) === 1);
 {
   const line = (await defs())[0];
-  check("a cross-county pick jumps back to the shared region",
-    /\|ca /.test(line) && line.includes("prb") && line.includes("oak"), line);
+  check("a cross-region pick jumps back to the shared region",
+    /\|nv /.test(line) && line.includes("lasveg") && line.includes("ren"), line);
   check("still one line", (await defs()).length === 1, JSON.stringify(await defs()));
 }
 
 /* ---------- the deepest level with anything ticked is what counts ---------- */
 
-await untick(page, "prb", "oak");
+await untick(page, "lasveg", "ren");
 check("unticking the areas falls back to the counties",
-  (await defs()).length === 1 && (await defs())[0].includes("slo") && (await defs())[0].includes("ala") &&
-  !(await cmds()).includes("prb"), await cmds());
+  (await defs()).length === 1 && (await defs())[0].includes("cla") && (await defs())[0].includes("was") &&
+  !(await cmds()).includes("lasveg"), await cmds());
 
-await untick(page, "slo", "ala");
+await untick(page, "cla", "was");
 // Order follows the option order, which is the order they appear in the data
-// file — sfb before cc — not the order they were clicked.
+// file — sounev before wesnev — not the order they were clicked.
 check("unticking the counties falls back to the regions",
-  (await defs())[0] === "region def west ca sfb|ca cc", (await defs())[0]);
+  (await defs())[0] === "region def west nv sounev|nv wesnev|nv easnev", (await defs())[0]);
 
 await clearPicks(page);
 check("clearing everything hides the output", await page.isHidden("#output-panel"));
@@ -116,16 +116,16 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
 /* ---------- pre-1.16, where each name is placed by hand ---------- */
 
 {
-  await only("cc", "sfb", "slo", "ala", "prb", "oak");
+  await only("sounev", "wesnev", "easnev", "cla", "was", "lasveg", "ren");
   await page.selectOption("#opt-fw", "110");
   await page.waitForTimeout(150);
   const puts = (await lines()).filter((l) => l.startsWith("region put"));
   check("no def lines on 1.10", !(await cmds()).includes("region def"));
   check("shared ancestry is placed once",
     puts.filter((l) => l === "region put west").length === 1 &&
-    puts.filter((l) => l === "region put ca west").length === 1, JSON.stringify(puts));
+    puts.filter((l) => l === "region put nv west").length === 1, JSON.stringify(puts));
   check("each pick's own ancestry is placed",
-    puts.includes("region put prb slo") && puts.includes("region put oak ala"), JSON.stringify(puts));
+    puts.includes("region put lasveg cla") && puts.includes("region put ren was"), JSON.stringify(puts));
   check("every placed region is flood-allowed",
     (await lines()).filter((l) => l.startsWith("region allowf")).length === puts.length,
     JSON.stringify(await lines()));
@@ -135,23 +135,23 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
 /* ---------- deep links ---------- */
 
 {
-  await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
   check("a single deep link still works",
-    (await defs())[0] === "region def west ca cc slo prb", await cmds());
-  await tick(page, "slc");
+    (await defs())[0] === "region def west nv sounev cla lasveg", await cmds());
+  await tick(page, "hen");
   check("picking several writes them all to the hash",
-    /^#(prb,slc|cc,slo,prb,slc)$/.test(await page.evaluate(() => location.hash)),
+    /^#(lasveg,hen|sounev,cla,lasveg,hen)$/.test(await page.evaluate(() => location.hash)),
     await page.evaluate(() => location.hash));
 }
 
 /* ---------- it still composes with the rest ---------- */
 
 {
-  await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
   await page.click("#edit-cmds");
   await page.fill("#commands-edit", "set dutycycle 7\nregion save");
   await page.waitForTimeout(120);
-  await tick(page, "slc");
+  await tick(page, "hen");
   check("changing the picks does not overwrite an edit",
     (await page.inputValue("#commands-edit")).includes("set dutycycle 7"),
     await page.inputValue("#commands-edit"));
@@ -161,10 +161,10 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
 
 // A link to a bridging site has to restore the whole set, not just its first tag.
 {
-  await page.goto(SITE + "#prb,oak", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg,ren", { waitUntil: "networkidle" });
   const line = (await defs())[0];
   check("a multi deep link restores every pick",
-    line.includes("prb") && line.includes("oak") && (await defs()).length === 1, line);
+    line.includes("lasveg") && line.includes("ren") && (await defs()).length === 1, line);
   check("ticking a parent is what reveals its children",
     (await rows(1)) > 0 && (await rows(2)) > 0,
     `${await rows(1)} counties, ${await rows(2)} areas`);
@@ -175,7 +175,7 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
 
 // The map has to show every pick, not just the first.
 {
-  await page.goto(SITE + "#prb,oak", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg,ren", { waitUntil: "networkidle" });
   await page.waitForTimeout(250);
   check("the map marks every picked area",
     (await page.$$eval(".map-dot.is-on", (n) => n.length)) === 2,
@@ -191,12 +191,12 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
  * leaves the repeater half configured.
  */
 {
-  await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
   check("the count is shown while it is comfortable",
     /5 of 32 region names/.test(await page.textContent("#line-note")),
     await page.textContent("#line-note"));
 
-  for (const code of ["nco", "nor", "sv", "sn", "sfb", "soc", "cc", "sjv"]) {
+  for (const code of ["sounev", "wesnev", "easnev"]) {
     await page.check(`.picker input[data-code="${code}"]`);
     await page.waitForTimeout(35);
   }
@@ -205,6 +205,14 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
   for (const code of counties) {
     await page.check(`.picker input[data-code="${code}"]`);
     await page.waitForTimeout(20);
+  }
+  // Ticking every county still leaves the tree under 32 names, so add areas too —
+  // a node really does cap at MAX_REGION_ENTRIES and rejects the rest.
+  const areas = await page.$$eval(".pick-row.lvl-2 input",
+    (n) => n.slice(0, 30).map((x) => x.dataset.code));
+  for (const code of areas) {
+    await page.check(`.picker input[data-code="${code}"]`);
+    await page.waitForTimeout(15);
   }
   await page.waitForTimeout(300);
   check("going over the node's region limit is called out",
@@ -217,13 +225,14 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
 }
 
 /* ---------- getting back out ---------- */
+
 {
   await page.goto(SITE, { waitUntil: "networkidle" });
   check("Clear is hidden until something is picked", await page.isHidden("#clear-picks"));
 
   // A pick made by search can be far down a scrolling list, so it has to be
   // brought into view or it looks as though nothing happened.
-  await page.fill("#search", "Big Bear");
+  await page.fill("#search", "Reno");
   await page.waitForSelector("#results li");
   await page.click("#results li");
   await page.waitForTimeout(300);
@@ -231,13 +240,13 @@ check("clearing everything hides the output", await page.isHidden("#output-panel
   // taller picker can bring it into view without scrolling at all, and
   // scrollTop > 0 never proved the row was among what the scroll revealed.
   check("a pick made by search is brought into view",
-    await page.$eval('.pick-row:has(input[data-code="bbl"])', (r) => {
+    await page.$eval('.pick-row:has(input[data-code="ren"])', (r) => {
       const row = r.getBoundingClientRect();
       const box = r.closest(".picker").getBoundingClientRect();
       return row.top >= box.top - 1 && row.bottom <= box.bottom + 1;
     }));
   check("and ticks its ancestors so the row is reachable",
-    (await picks(page)).join(",") === "soc,sbd,bbl", (await picks(page)).join(","));
+    (await picks(page)).join(",") === "wesnev,was,ren", (await picks(page)).join(","));
   check("Clear appears once something is picked", await page.isVisible("#clear-picks"));
 
   await page.click("#clear-picks");

@@ -2,7 +2,7 @@
   "name": "meshcore-settings",
   "version": "1.0.0",
   "private": true,
-  "description": "Pick your area in California, get MeshCore repeater settings including region scopes.",
+  "description": "Pick your area in Nevada, get MeshCore repeater settings including region scopes.",
   "scripts": {
     "validate": "node scripts/build-regions.mjs --check && node scripts/validate.mjs",
     "build:regions": "node scripts/build-regions.mjs",

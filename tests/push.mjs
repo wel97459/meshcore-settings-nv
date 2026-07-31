@@ -19,7 +19,7 @@ function check(name, ok, detail) {
     Object.defineProperty(navigator, "serial", { get: () => undefined, configurable: true });
     Object.defineProperty(navigator, "bluetooth", { get: () => undefined, configurable: true });
   });
-  await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
   check("push panel hidden without Web Serial/BLE", await page.isHidden("#push-panel"));
   check("no JS errors (unsupported browser path)", errs.length === 0, errs.join("; "));
   await page.close();
@@ -33,7 +33,7 @@ page.on("console", (m) => { if (m.type() === "error") errs.push("console: " + m.
 
 await page.addInitScript(() => {
   const RPT_KEY = new Uint8Array(32).map((_, i) => (i === 0 ? 0xaa : i));
-  window.__pos = { lat: 35.630, lon: -120.690 };   // Paso Robles
+  window.__pos = { lat: 36.1699, lon: -115.1398 };   // Las Vegas, NV
   window.__ver = "v1.16.1 (Build: 12 Jan 2026)";
   const CHAT_KEY = new Uint8Array(32).map((_, i) => (i === 0 ? 0xbb : i + 100));
 
@@ -84,7 +84,7 @@ await page.addInitScript(() => {
     } else if (cmd === 4) {                            // GET_CONTACTS
       log.push("getContacts");
       send(new Uint8Array([0x02, ...u32(2)]));
-      send(contactRecord(RPT_KEY, 2, "SLO North Repeater"));
+      send(contactRecord(RPT_KEY, 2, "Las Vegas Repeater"));
       send(contactRecord(CHAT_KEY, 1, "Somebody's Phone"));
       send(new Uint8Array([0x04, ...u32(1700000000)]));
     } else if (cmd === 26) {                           // SEND_LOGIN
@@ -145,7 +145,7 @@ await page.addInitScript(() => {
   }});
 });
 
-await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
 
 check("push panel visible with Web Serial", await page.isVisible("#push-panel"));
 check("BLE button hidden when unsupported", await page.isHidden("#btn-ble"));
@@ -162,7 +162,7 @@ try {
 
 const opts = await page.$$eval("#sel-repeater option", (n) => n.map((o) => o.textContent.trim()));
 check("only repeaters listed (chat contact filtered out)",
-  opts.length === 1 && opts[0] === "SLO North Repeater", JSON.stringify(opts));
+  opts.length === 1 && opts[0] === "Las Vegas Repeater", JSON.stringify(opts));
 console.log("  repeater hint:", await page.textContent("#repeater-hint"));
 
 // wrong password
@@ -190,14 +190,14 @@ check("location offered as choices, none marked chosen until clicked",
   (await page.$$eval("#detect-choices button", (bs) => bs.every((b) => b.getAttribute("aria-pressed") === "false"))));
 const locText = await page.textContent("#detect-loc");
 const locChoices = await page.$$eval("#detect-choices button", (bs) => bs.map((b) => b.textContent));
-check("nearest area is Paso Robles North County",
-  /^North County · [0-9]\.[0-9] km$/.test(locChoices[0] || ""), locChoices.join(" | "));
+check("nearest area is Las Vegas",
+  /^Las Vegas · (under )?[0-9]+\.[0-9] km$/.test(locChoices[0] || ""), locChoices.join(" | "));
 console.log("  detect loc:", locText);
 console.log("  detect choices:", locChoices.join(" | "));
 console.log("  detect ver:", await page.textContent("#detect-ver"));
 await page.click("#detect-choices button");
 check("clicking suggestion selects the area",
-  await isTicked(page, "prb"),
+  await isTicked(page, "lasveg"),
   JSON.stringify(await page.$$eval(".picker input:checked", (n) => n.map((x) => x.dataset.code))));
 
 // push, accepting the confirm
@@ -213,7 +213,7 @@ const sentCmds = sim.filter((l) => l.startsWith("cli:")).map((l) => l.slice(4)).
 check("sent exactly the generated commands + verification",
   JSON.stringify(sentCmds) === JSON.stringify([
     "set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-    "region def west ca cc slo prb", "region save", "region get prb"]),
+    "region def west nv sounev cla lasveg", "region save", "region get lasveg"]),
   JSON.stringify(sentCmds));
 
 const states = await page.$$eval("#push-progress li", (n) => n.map((x) => x.className));
@@ -225,7 +225,7 @@ await page.screenshot({ path: shot("push-success.png"), fullPage: false, clip: a
 // ---------- 3. failure mid-sequence stops and resumes ----------
 await page.evaluate(() => {
   window.__sim.log.length = 0;
-  window.__sim.replies["region def west ca cc slo prb"] = "Err - unknown jump: nope";
+  window.__sim.replies["region def west nv sounev cla lasveg"] = "Err - unknown jump: nope";
 });
 page.once("dialog", (d) => d.accept());
 await page.click("#btn-push");
@@ -236,7 +236,7 @@ const afterFail = await page.evaluate(() => window.__sim.log.filter((l) => l.sta
 check("stops at the failing command, sends nothing after",
   JSON.stringify(afterFail) === JSON.stringify([
     "set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-    "region def west ca cc slo prb"]),
+    "region def west nv sounev cla lasveg"]),
   JSON.stringify(afterFail));
 
 const failStates = await page.$$eval("#push-progress li", (n) => n.map((x) => x.className));
@@ -251,7 +251,7 @@ await page.screenshot({ path: shot("push-fail.png"), clip: await page.locator("#
 // resume after fixing
 await page.evaluate(() => {
   window.__sim.log.length = 0;
-  delete window.__sim.replies["region def west ca cc slo prb"];
+  delete window.__sim.replies["region def west nv sounev cla lasveg"];
 });
 await page.click("#btn-push");   // no confirm on resume
 await page.waitForFunction(
@@ -260,7 +260,7 @@ await page.waitForFunction(
 const resumed = await page.evaluate(() => window.__sim.log.filter((l) => l.startsWith("cli:")).map((l) => l.slice(4)).filter((c) => c !== "ver"));
 check("resume restarts at the failed line, not from scratch",
   JSON.stringify(resumed) === JSON.stringify([
-    "region def west ca cc slo prb", "region save", "region get prb"]),
+    "region def west nv sounev cla lasveg", "region save", "region get lasveg"]),
   JSON.stringify(resumed));
 
 // ---------- 4. changing settings resets progress ----------

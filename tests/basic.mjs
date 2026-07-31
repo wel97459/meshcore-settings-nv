@@ -21,20 +21,20 @@ function check(name, actual, expected) {
 let pass = true;
 
 // --- 1. the user's headline case, via search
-await page.fill("#search", "Paso Robles");
+await page.fill("#search", "Las Vegas");
 await page.waitForSelector("#results li[role=option]");
 const first = await page.textContent("#results li[role=option]:first-child");
 console.log("first search hit:", JSON.stringify(first));
 await page.click("#results li[role=option]:first-child");
 await page.waitForSelector("#output-panel:not([hidden])");
 
-pass &= check("north county SLO commands",
+pass &= check("Las Vegas commands",
   (await page.textContent("#commands")).trim(),
   ["set dutycycle 100",
    "set path.hash.mode 1",
    "set flood.advert.interval 24",
    "set loop.detect moderate",
-   "region def west ca cc slo prb",
+   "region def west nv sounev cla lasveg",
    "region save"].join("\n"));
 
 console.log("chain:", (await page.$$eval("#chain .tok", (n) => n.map((x) => x.textContent))).join(" > "));
@@ -44,28 +44,28 @@ console.log("scopes:", (await page.$$eval("#scope-list li", (n) => n.map((x) => 
 // --- 2. county-wide via selects
 // Ticking adds, so start from nothing rather than on top of the search result.
 await clearPicks(page);
-await tick(page, "sfb", "ala");
-pass &= check("county-wide (Alameda)",
+await tick(page, "wesnev", "was");
+pass &= check("county-wide (Washoe)",
   (await page.textContent("#commands")).trim(),
   ["set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-   "region def west ca sfb ala", "region save"].join("\n"));
+   "region def west nv wesnev was", "region save"].join("\n"));
 
-await tick(page, "oak");
-pass &= check("area (Oakland)",
+await tick(page, "ren");
+pass &= check("area (Reno)",
   (await page.textContent("#commands")).trim(),
   ["set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-   "region def west ca sfb ala oak", "region save"].join("\n"));
+   "region def west nv wesnev was ren", "region save"].join("\n"));
 
 // --- 3. region-wide
-await untick(page, "ala");
-pass &= check("region-wide (Bay Area)",
+await untick(page, "was");
+pass &= check("region-wide (Western Nevada)",
   (await page.textContent("#commands")).trim(),
   ["set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-   "region def west ca sfb", "region save"].join("\n"));
+   "region def west nv wesnev", "region save"].join("\n"));
 
 // --- 4. options
 await clearPicks(page);
-await tick(page, "sfb", "scl", "sjc");
+await tick(page, "wesnev", "was", "ren");
 await page.evaluate(() => { document.querySelector("details.advanced").open = true; });
 await page.check("#opt-home");
 await page.fill("#opt-duty", "50");
@@ -73,25 +73,25 @@ await page.selectOption("#opt-hash", "0");
 pass &= check("options applied",
   (await page.textContent("#commands")).trim(),
   ["set dutycycle 50", "set path.hash.mode 0", "set flood.advert.interval 24", "set loop.detect moderate",
-   "region def west ca sfb scl sjc",
-   "region home sjc", "region default sjc", "region save"].join("\n"));
+   "region def west nv wesnev was ren",
+   "region home ren", "region default ren", "region save"].join("\n"));
 
 await page.uncheck("#opt-home");
 await page.fill("#opt-duty", "100");
 await page.selectOption("#opt-hash", "1");
 
 // --- 5. deep link
-await page.goto(SITE + "#cch", { waitUntil: "networkidle" });
-pass &= check("deep link #cch",
+await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
+pass &= check("deep link #lasveg",
   (await page.textContent("#commands")).trim(),
   ["set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-   "region def west ca soc riv cch", "region save"].join("\n"));
+   "region def west nv sounev cla lasveg", "region save"].join("\n"));
 console.log("deep-link search box:", JSON.stringify(await page.inputValue("#search")));
 
 // --- 6. searches that should resolve
-for (const [q, want] of [["Big Bear", "bbl"], ["Humboldt", "hum"], ["Truckee", "trk"],
-                         ["slo", "slo"], ["Santa Cruz", "scz"], ["Bakersfield", "bak"],
-                         ["Yosemite", "yos"], ["Chula Vista", "sbo"]]) {
+for (const [q, want] of [["Reno", "ren"], ["Henderson", "hen"], ["Elko", "elk"],
+                         ["lasveg", "lasveg"], ["Ely", "ely"], ["Fallon", "fal"],
+                         ["Winnemucca", "win"], ["Tonopah", "ton"]]) {
   await page.fill("#search", "");
   await page.fill("#search", q);
   await page.waitForTimeout(60);
@@ -108,13 +108,13 @@ await page.waitForTimeout(60);
 console.log("no-match:", (await page.textContent("#results")).trim());
 
 // --- 8. copy button
-await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
 await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
 await page.click("#copy");
 const clip = await page.evaluate(() => navigator.clipboard.readText());
 pass &= check("clipboard", clip.trim(),
   ["set dutycycle 100", "set path.hash.mode 1", "set flood.advert.interval 24", "set loop.detect moderate",
-   "region def west ca cc slo prb", "region save"].join("\n"));
+   "region def west nv sounev cla lasveg", "region save"].join("\n"));
 
 // --- 9. screenshots
 await page.screenshot({ path: shot("shot-desktop.png"), fullPage: true });

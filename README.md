@@ -1,4 +1,4 @@
-# California MeshCore Repeater Settings
+# Nevada MeshCore Repeater Settings
 
 A static site that turns "where is your repeater?" into the settings you paste
 into its console — duty cycle, advert path hash mode, flood advert interval,
@@ -69,7 +69,7 @@ a group chat when you're helping someone bring a node up.
 
 ## The map
 
-The picker opens with a map of California. Click a dot for a local area, a
+The picker opens with a map of Nevada. Click a dot for a local area, a
 county for a county-wide scope, or a region label for a region-wide one — the
 three levels of the scope chain, in the three things you can click. Whatever is
 selected is reflected back: the region as a wash across its counties, the county
@@ -112,7 +112,7 @@ showing where a connected repeater says it is.
 If the boundaries ever need replacing:
 
 ```sh
-npm run build:outlines -- path/to/california-counties.geojson
+npm run build:outlines -- path/to/nevada-counties.geojson
 ```
 
 It projects lon/lat into flat viewBox units, simplifies the rings to about 600 m,
@@ -246,11 +246,11 @@ A chain of names, matching how `region def` is walked — each token becomes a c
 of the one before it:
 
 ```
-west  →  ca  →  cc            →  slo                     →  prb
-US West  California  Central Coast  San Luis Obispo County   North County
+west  →  nv  →  sounev        →  cla                     →  lasveg
+US West  Nevada  Southern Nevada  Clark County   Las Vegas
 ```
 
-California is split into 8 regions covering all 58 counties, with 162 local areas
+Nevada is split into 3 regions covering all 17 counties, with 65 local areas
 under them, and you can generate settings at any of those three levels: pick a
 region for a region-wide chain, a county for a county-wide chain, or a local area
 for the full five-token chain.
@@ -352,7 +352,7 @@ the top of [`data/regions.yaml`](data/regions.yaml):
 ```jsonc
 {
   "format": 1,                    // bumped only on a breaking change
-  "name": "California",
+  "name": "Nevada",
   "updated": "2026-07-31",
   "limits": { "maxLineLength": 160, "maxRegionNames": 32, "maxDepth": 8 },
   "root":   [ { "code": "west", "name": "Western US" }, … ],

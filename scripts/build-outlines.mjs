@@ -2,14 +2,14 @@
 /*
  * Regenerates data/outlines.json — the boundary shapes the map draws.
  *
- *   node scripts/build-outlines.mjs path/to/california-counties.geojson
+ *   node scripts/build-outlines.mjs path/to/nevada-counties.geojson
  *
  * The output is committed, so this only needs running if the boundaries are
  * ever replaced. Contributors adding a place never touch it.
  *
  * Shapes are a library keyed by name, not a level of the region tree: a place
- * in data/regions.yaml claims one with `outline: Del Norte`. Today they are
- * California's counties, which is why the input is a counties GeoJSON, but
+ * in data/regions.yaml claims one with `outline: Washoe`. Today they are
+ * Nevada's counties, which is why the input is a counties GeoJSON, but
  * nothing here assumes that — drop in city boundaries and they work the same.
  *
  * What it does: projects lon/lat into flat viewBox units, simplifies the rings
@@ -27,14 +27,15 @@ if (!SRC) {
 
 /* ---------- projection ----------
  * Equirectangular with the x axis scaled by cos(latitude) at the middle of the
- * state, so California is the shape people recognise rather than a stretched
+ * state, so Nevada is the shape people recognise rather than a stretched
  * one. It is linear and invertible, which matters: the site projects area
  * centroids and a connected repeater's position with these same numbers, and
  * the validator runs point-in-county checks in this space.
  */
-const LON0 = -124.5;          // left edge, degrees
-const LAT1 = 42.1;            // top edge, degrees
-const LAT0 = 37.2;            // latitude the x scale is true at
+// Tuned to Nevada: lon -120.1 (W) to -114.0 (E), lat 34.9 (S) to 42.1 (N).
+const LON0 = -120.2;          // left edge, degrees
+const LAT1 = 42.2;            // top edge, degrees
+const LAT0 = 39.5;            // latitude the x scale is true at
 const K = 105;                // viewBox units per degree of latitude
 const COS0 = Math.cos((LAT0 * Math.PI) / 180);
 
@@ -104,7 +105,7 @@ for (const feature of geo.features) {
 
   const parts = [];
   for (const polygon of polygons) {
-    // Index 0 is the outer ring; the rest are holes. California's counties have
+    // Index 0 is the outer ring; the rest are holes. Nevada's counties have
     // no holes in this source, but honour them rather than assume.
     for (const ring of polygon) {
       rawPoints += ring.length;

@@ -17,13 +17,13 @@ await page.goto(SITE, { waitUntil: "networkidle" });
 
 // --- it drew
 check("map rendered", await page.isVisible("#map-host .map-svg"));
-check("58 county paths", (await page.$$eval(".map-county", (e) => e.length)) === 58,
+check("17 county paths", (await page.$$eval(".map-county", (e) => e.length)) === 17,
   await page.$$eval(".map-county", (e) => e.length));
-check("162 area dots", (await page.$$eval(".map-dot", (e) => e.length)) === 162,
+check("45 area dots", (await page.$$eval(".map-dot", (e) => e.length)) === 45,
   await page.$$eval(".map-dot", (e) => e.length));
-check("8 region labels", (await page.$$eval(".map-label", (e) => e.length)) === 8);
+check("3 region labels", (await page.$$eval(".map-label", (e) => e.length)) === 3);
 check("every county path is wired to a place",
-  (await page.$$eval(".map-county", (e) => e.filter((p) => p.dataset.place).length)) === 58);
+  (await page.$$eval(".map-county", (e) => e.filter((p) => p.dataset.place).length)) === 17);
 
 // --- the position marker is not drawn until asked for
 check("position marker hidden at rest",
@@ -60,15 +60,15 @@ async function pointFor(code) {
 // --- hovering a dot
 {
   await mapInView();
-  const p = await pointFor("prb");
+  const p = await pointFor("lasveg");
   await page.mouse.move(p.x, p.y);
   await page.waitForSelector(".map-tip:not([hidden])", { timeout: 3000 });
   const tip = await page.textContent(".map-tip");
-  check("hovering a dot names the area", /North County/.test(tip), tip);
+  check("hovering a dot names the area", /Las Vegas/.test(tip), tip);
   check("hover tooltip names county and region",
-    /San Luis Obispo County/.test(tip) && /Central Coast/.test(tip), tip);
+    /Clark County/.test(tip) && /Southern Nevada/.test(tip), tip);
   check("hovered dot is marked",
-    await page.$eval('.map-dot[data-place="prb"]', (d) => d.classList.contains("is-hover")));
+    await page.$eval('.map-dot[data-place="lasveg"]', (d) => d.classList.contains("is-hover")));
   check("cursor becomes a pointer over a target",
     await page.$eval(".map-svg", (s) => s.classList.contains("is-pointing")));
 }
@@ -76,55 +76,55 @@ async function pointFor(code) {
 // --- clicking a dot selects that area
 {
   await mapInView();
-  const p = await pointFor("prb");
+  const p = await pointFor("lasveg");
   await page.mouse.click(p.x, p.y);
   await page.waitForSelector("#output-panel:not([hidden])", { timeout: 3000 });
-  check("clicking a dot selects the area", await isTicked(page, "prb"),
+  check("clicking a dot selects the area", await isTicked(page, "lasveg"),
     JSON.stringify(await page.$$eval(".picker input:checked", (n) => n.map((x) => x.dataset.code))));
   check("clicking a dot generates the commands",
-    /region def west ca cc slo prb/.test(await page.textContent("#commands")));
+    /region def west nv sounev cla lasveg/.test(await page.textContent("#commands")));
   check("selected dot is marked on",
-    await page.$eval('.map-dot[data-place="prb"]', (d) => d.classList.contains("is-on")));
+    await page.$eval('.map-dot[data-place="lasveg"]', (d) => d.classList.contains("is-on")));
   check("selected area's county is marked on",
-    await page.$eval('.map-county[data-place="slo"]', (c) => c.classList.contains("is-on")));
+    await page.$eval('.map-county[data-place="cla"]', (c) => c.classList.contains("is-on")));
   check("selected area's region is washed in",
-    await page.$eval('.map-county[data-place="mry"]', (c) => c.classList.contains("is-in-region")));
+    await page.$eval('.map-county[data-place="lin"]', (c) => c.classList.contains("is-in-region")));
   check("a county outside the region is not washed in",
-    await page.$eval('.map-county[data-place="krn"]', (c) => !c.classList.contains("is-in-region")));
+    await page.$eval('.map-county[data-place="elk"]', (c) => !c.classList.contains("is-in-region")));
 }
 
 // --- a selection made elsewhere is reflected on the map
 {
   await clearPicks(page);
-  await tick(page, "sfb");
+  await tick(page, "wesnev");
   check("selecting a region elsewhere washes it in on the map",
-    await page.$eval('.map-county[data-place="ala"]', (c) => c.classList.contains("is-in-region")));
+    await page.$eval('.map-county[data-place="was"]', (c) => c.classList.contains("is-in-region")));
   check("the old selection is cleared",
-    await page.$eval('.map-dot[data-place="prb"]', (d) => !d.classList.contains("is-on")));
+    await page.$eval('.map-dot[data-place="lasveg"]', (d) => !d.classList.contains("is-on")));
   check("that region's label lights up",
-    await page.$eval('.map-label[data-place="sfb"]', (t) => t.classList.contains("is-on")));
+    await page.$eval('.map-label[data-place="wesnev"]', (t) => t.classList.contains("is-on")));
 }
 
 // --- searching also drives the map
 {
   await clearPicks(page);
-  await page.fill("#search", "Paso Robles");
+  await page.fill("#search", "Las Vegas");
   await page.waitForSelector("#results li", { timeout: 3000 });
   await page.click("#results li");
   await page.waitForTimeout(120);
   check("search selection is reflected on the map",
-    await page.$eval('.map-dot[data-place="prb"]', (d) => d.classList.contains("is-on")));
+    await page.$eval('.map-dot[data-place="lasveg"]', (d) => d.classList.contains("is-on")));
 }
 
 // --- clicking a region label
 {
   await clickPoint(() => {
-    const r = document.querySelector('.map-label[data-place="sjv"]').getBoundingClientRect();
+    const r = document.querySelector('.map-label[data-place="wesnev"]').getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   }, "region label");
   const afterLabel = await page.$$eval(".picker input:checked", (n) => n.map((x) => x.dataset.code));
   check("clicking a region label selects just that region",
-    JSON.stringify(afterLabel) === JSON.stringify(["sjv"]), JSON.stringify(afterLabel));
+    JSON.stringify(afterLabel) === JSON.stringify(["wesnev"]), JSON.stringify(afterLabel));
 }
 
 // --- clicking a county away from any dot
@@ -166,13 +166,13 @@ async function pointFor(code) {
 
 // --- the position marker
 {
-  const shown = await page.evaluate(() => window.RegionMap.showPosition(35.627, -120.691));
+  const shown = await page.evaluate(() => window.RegionMap.showPosition(36.1699, -115.1398));
   check("showPosition places a marker", shown === true);
   check("marker becomes visible",
     await page.$eval(".map-mark", (g) => getComputedStyle(g).display !== "none"));
   const near = await page.evaluate(() => {
     const m = document.querySelector(".map-mark-dot").getBoundingClientRect();
-    const d = document.querySelector('.map-dot[data-place="prb"]').getBoundingClientRect();
+    const d = document.querySelector('.map-dot[data-place="lasveg"]').getBoundingClientRect();
     return Math.hypot(m.x - d.x, m.y - d.y);
   });
   check("marker lands on the matching area's dot", near < 6, near.toFixed(1) + " px away");

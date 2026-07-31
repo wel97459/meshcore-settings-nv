@@ -19,10 +19,10 @@ const SITE = process.env.SITE || "http://127.0.0.1:8765/";
  *
  *   za  Zone A                      (label)
  *     da  District A
- *       ta  Town A                  (outline "Alameda", dot)
+ *       ta  Town A                  (outline "Clark", dot)
  *         na  North End             (dot)
  *   zb  Zone B                      (label, kind: sector)
- *     db  District B                (outline "Kern", dot, kind: borough)
+ *     db  District B                (outline "Washoe", dot, kind: borough)
  *
  * Deepest chain is west > tl > za > da > ta > na — six names, two more than
  * California ever produces.
@@ -50,11 +50,11 @@ const TREE = {
         children: [{
           code: "ta",
           name: "Town A",
-          outline: "Alameda",
-          lat: 37.77,
-          lon: -122.2,
+          outline: "Clark",
+          lat: 36.17,
+          lon: -115.14,
           aliases: ["Testville"],
-          children: [{ code: "na", name: "North End", lat: 37.8, lon: -122.25 }]
+          children: [{ code: "na", name: "North End", lat: 36.20, lon: -115.16 }]
         }]
       }]
     },
@@ -66,9 +66,9 @@ const TREE = {
         code: "db",
         name: "District B",
         kind: "borough",
-        outline: "Kern",
-        lat: 35.4,
-        lon: -118.9
+        outline: "Washoe",
+        lat: 39.53,
+        lon: -119.81
       }]
     }
   ]
@@ -202,7 +202,7 @@ check("and its dot, since it has both",
 /* ---------- detection works off points at any level ---------- */
 
 const near = await page.evaluate(() =>
-  window.SettingsState.nearestPlaces(35.41, -118.91, 3).map((h) => h.entry.code));
+  window.SettingsState.nearestPlaces(39.5, -119.8, 3).map((h) => h.entry.code));
 check("a position matches the nearest point, even one only two levels down",
   near[0] === "db", JSON.stringify(near));
 

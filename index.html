@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>California MeshCore Repeater Settings</title>
-<meta name="description" content="Pick your area in California and get the MeshCore repeater settings to paste in, including region scopes, flood advert interval and loop detection.">
+<title>Nevada MeshCore Repeater Settings</title>
+<meta name="description" content="Pick your area in Nevada and get the MeshCore repeater settings to paste in, including region scopes, flood advert interval and loop detection.">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>📡</text></svg>">
@@ -13,7 +13,7 @@
 
 <header class="site-header">
   <div class="wrap">
-    <h1>California MeshCore Repeater Settings</h1>
+    <h1>Nevada MeshCore Repeater Settings</h1>
     <p class="tagline">
       Duty cycle, path hash mode, flood advert interval, loop detection and region
       scopes for your repeater. Connect it and the settings are worked out for you,
@@ -252,14 +252,14 @@
     <h2 id="how-heading">How the region tree works</h2>
     <p>
       <code>region def</code> walks a chain: each token becomes a child of the one before it.
-      So <code>region def west ca cc slo prb</code> builds this, top to bottom:
+      So <code>region def west nv sounev cla lasveg</code> builds this, top to bottom:
     </p>
 <pre class="tree">*
 └─ west          Western US
-   └─ ca         California
-      └─ cc      Central Coast
-         └─ slo  San Luis Obispo County
-            └─ prb   North County (Paso Robles, Atascadero, Templeton)</pre>
+   └─ nv         Nevada
+      └─ sounev  Southern Nevada
+         └─ cla   Clark County
+            └─ lasveg   Las Vegas</pre>
     <p>
       Your repeater now carries all five names. Traffic scoped <code>prb</code> stays in North
       County. Traffic scoped <code>slo</code> covers the whole county. Traffic scoped
@@ -291,7 +291,7 @@
       <li>
         <strong>Region names are one flat namespace.</strong> Two different places using the same
         code will merge on any repeater that carries both. The codes on this site are checked
-        for uniqueness across all of California.
+        for uniqueness across all of Nevada.
       </li>
       <li>
         <strong><code>region def</code> does not wipe the existing tree.</strong> If a name already

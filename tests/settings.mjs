@@ -14,7 +14,7 @@ function check(name, ok, detail) {
 const page = await browser.newPage({ viewport: { width: 1000, height: 1200 } });
 const errs = [];
 page.on("pageerror", (e) => errs.push(e.message));
-await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
 await page.evaluate(() => { document.querySelector("details.advanced").open = true; });
 
 const cmds = async () => (await page.textContent("#commands")).trim();
@@ -148,11 +148,11 @@ check("textarea starts from the generated commands",
   (await page.inputValue("#commands-edit")).trim() === (await cmds()));
 check("the button becomes Done", (await page.textContent("#edit-cmds")) === "Done");
 
-await page.fill("#commands-edit", "set dutycycle 50\nregion def west ca cc slo prb\nregion save");
+await page.fill("#commands-edit", "set dutycycle 50\nregion def west nv sounev cla lasveg\nregion save");
 await page.waitForTimeout(120);
 check("edits become the command list",
   JSON.stringify(await page.evaluate(() => window.SettingsState.get().lines)) ===
-  JSON.stringify(["set dutycycle 50", "region def west ca cc slo prb", "region save"]),
+  JSON.stringify(["set dutycycle 50", "region def west nv sounev cla lasveg", "region save"]),
   JSON.stringify(await page.evaluate(() => window.SettingsState.get().lines)));
 check("the edit is flagged as such", await page.evaluate(() => window.SettingsState.get().edited) === true);
 check("a note says the two have diverged", await page.isVisible("#edit-note"));
@@ -168,13 +168,13 @@ check("blank lines and padding are stripped",
   JSON.stringify(await page.evaluate(() => window.SettingsState.get().lines)));
 
 // The whole point: changing the selection must not destroy typed work.
-await page.evaluate(() => window.SettingsState.select("oak"));
+await page.evaluate(() => window.SettingsState.select("ren"));
 await page.waitForTimeout(150);
 check("changing the area does not overwrite an edit",
   (await page.inputValue("#commands-edit")).includes("set dutycycle 50"),
   await page.inputValue("#commands-edit"));
 check("the generated view still follows the selection",
-  (await cmds()).includes("region def west ca sfb ala oak"), await cmds());
+  (await cmds()).includes("region def west nv wesnev was ren"), await cmds());
 await page.selectOption("#opt-fw", "110");
 await page.waitForTimeout(150);
 check("changing firmware does not overwrite an edit either",
@@ -253,11 +253,11 @@ await page.close();
   const e2 = [];
   p2.on("pageerror", (e) => e2.push(e.message));
   await p2.addInitScript(simInit);
-  await p2.addInitScript(() => { window.__pos = { lat: 35.63, lon: -120.69 }; window.__ver = "v1.16.0 (Build: x)"; });
-  await p2.goto(SITE + "#prb", { waitUntil: "networkidle" });
+  await p2.addInitScript(() => { window.__pos = { lat: 36.1699, lon: -115.1398 }; window.__ver = "v1.16.0 (Build: x)"; });
+  await p2.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
 
   await p2.click("#edit-cmds");
-  await p2.fill("#commands-edit", "set dutycycle 33\nregion def west ca cc slo prb\nregion save");
+  await p2.fill("#commands-edit", "set dutycycle 33\nregion def west nv sounev cla lasveg\nregion save");
   await p2.waitForTimeout(120);
 
   await p2.click("#btn-usb");
@@ -274,7 +274,7 @@ await page.close();
     .filter((l) => l.startsWith("cli:")).map((l) => l.slice(4)).filter((c) => c !== "ver"));
   check("the push sends the edited commands, not the generated ones",
     JSON.stringify(sent) === JSON.stringify([
-      "set dutycycle 33", "region def west ca cc slo prb", "region save", "region get prb"]),
+      "set dutycycle 33", "region def west nv sounev cla lasveg", "region save", "region get lasveg"]),
     JSON.stringify(sent));
 
   // An emptied list must not be sendable.

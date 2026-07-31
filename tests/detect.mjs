@@ -30,7 +30,7 @@ async function scenario({ lat, lon, ver }) {
     window.__ver = ver;
   }, { lat, lon, ver });
 
-  await page.goto(SITE + "#prb", { waitUntil: "networkidle" });
+  await page.goto(SITE + "#lasveg", { waitUntil: "networkidle" });
   await page.click("#btn-usb");
   await page.waitForSelector("#push-session:not([hidden])", { timeout: 10000 });
 
@@ -54,18 +54,18 @@ async function scenario({ lat, lon, ver }) {
   check("no suggestions when position unknown", r.choices.length === 0, r.choices.join(" | "));
 }
 
-// --- position far outside California
+// --- position far outside Nevada
 {
   const r = await scenario({ lat: 40.7128, lon: -74.006, ver: "v1.16.0 (Build: x)" });
   check("out-of-state position refuses to guess", /Too far to guess/.test(r.loc), r.loc);
   check("no suggestions when too far", r.choices.length === 0, r.choices.join(" | "));
 }
 
-// --- a real but different California spot
+// --- a real Nevada spot
 {
-  const r = await scenario({ lat: 37.8210, lon: -122.2590, ver: "v1.16.0 (Build: x)" });
-  check("Oakland position leads with Oakland / Berkeley",
-    /^Oakland \/ Berkeley ·/.test(r.choices[0] || ""), r.choices.join(" | "));
+  const r = await scenario({ lat: 36.1699, lon: -115.1398, ver: "v1.16.0 (Build: x)" });
+  check("Las Vegas position leads with Las Vegas",
+    /^Las Vegas ·/.test(r.choices[0] || ""), r.choices.join(" | "));
   check("dense area offers alternatives too", r.choices.length > 1, r.choices.join(" | "));
   check("never more than three choices", r.choices.length <= 3, r.choices.join(" | "));
   check("choices are ordered nearest first", ordered(r.choices), r.choices.join(" | "));
@@ -73,7 +73,7 @@ async function scenario({ lat, lon, ver }) {
 
 // --- a sparse area: the runner-up filter should drop distant ones
 {
-  const r = await scenario({ lat: 41.4871, lon: -120.5422, ver: "v1.16.0 (Build: x)" });
+  const r = await scenario({ lat: 40.8324, lon: -115.7631, ver: "v1.16.0 (Build: x)" });
   check("remote north-east still offers something", r.choices.length >= 1, r.choices.join(" | "));
   check("remote north-east isn't padded to three with far areas",
     r.choices.every((c) => km(c) - km(r.choices[0]) <= 25), r.choices.join(" | "));
@@ -83,7 +83,7 @@ async function scenario({ lat, lon, ver }) {
 {
   const page = await browser.newPage();
   await page.addInitScript(simInit);
-  await page.addInitScript(() => { window.__pos = { lat: 37.8210, lon: -122.2590 }; window.__ver = "v1.16.0 (Build: x)"; });
+  await page.addInitScript(() => { window.__pos = { lat: 36.1699, lon: -115.1398 }; window.__ver = "v1.16.0 (Build: x)"; });
   await page.goto(SITE, { waitUntil: "networkidle" });
   await page.click("#btn-usb");
   await page.waitForSelector("#push-session:not([hidden])", { timeout: 10000 });
@@ -120,13 +120,13 @@ for (const [ver, want] of [
   ["v1.10.0 (Build: x)", "110"],
   ["1.16.0", "116"]
 ]) {
-  const r = await scenario({ lat: 35.63, lon: -120.69, ver });
+  const r = await scenario({ lat: 36.1699, lon: -115.1398, ver });
   check(`ver "${ver}" -> tier ${want}`, r.tier === want, r.tier);
 }
 
 // --- unparseable version leaves the selector alone
 {
-  const r = await scenario({ lat: 35.63, lon: -120.69, ver: "unknown command" });
+  const r = await scenario({ lat: 36.1699, lon: -115.1398, ver: "unknown command" });
   check("garbage ver reported, not applied", /no recognisable version/.test(r.verText), r.verText);
   check("garbage ver leaves default tier", r.tier === "116", r.tier);
   check("no JS errors on garbage ver", r.errs.length === 0, r.errs.join("; "));

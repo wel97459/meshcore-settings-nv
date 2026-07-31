@@ -1,7 +1,7 @@
 // Simulated MeshCore companion node, shared by the browser tests.
 export const simInit = () => {
   const RPT_KEY = new Uint8Array(32).map((_, i) => (i === 0 ? 0xaa : i));
-  window.__pos = { lat: 35.630, lon: -120.690 };   // Paso Robles
+  window.__pos = { lat: 36.1699, lon: -115.1398 };   // Las Vegas, NV
   window.__ver = "v1.16.1 (Build: 12 Jan 2026)";
   const CHAT_KEY = new Uint8Array(32).map((_, i) => (i === 0 ? 0xbb : i + 100));
 
@@ -52,7 +52,7 @@ export const simInit = () => {
     } else if (cmd === 4) {                            // GET_CONTACTS
       log.push("getContacts");
       send(new Uint8Array([0x02, ...u32(2)]));
-      send(contactRecord(RPT_KEY, 2, "SLO North Repeater"));
+      send(contactRecord(RPT_KEY, 2, "Las Vegas Repeater"));
       send(contactRecord(CHAT_KEY, 1, "Somebody's Phone"));
       send(new Uint8Array([0x04, ...u32(1700000000)]));
     } else if (cmd === 26) {                           // SEND_LOGIN
