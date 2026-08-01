@@ -70,7 +70,7 @@ levels:
   - { name: local area, plural: local areas }
 
 places:
-- code: sounev
+- code: snv
   name: Southern Nevada
   blurb: "Southern Nevada — one of Nevada's three macro-regions."
   children:
@@ -79,7 +79,7 @@ places:
       outline: Clark
       blurb: "Southern Nevada: the Las Vegas metro, the Colorado River and the rural south."
       children:
-        - code: lasveg
+        - code: las
           name: Las Vegas
           lat: 36.1699
           lon: -115.1398
@@ -89,12 +89,12 @@ places:
           lat: 36.0395
           lon: -114.9817
           aliases: ["Henderson", "Green Valley", "Anthem"]
-        - code: norlasve
+        - code: nlv
           name: North Las Vegas
           lat: 36.1989
           lon: -115.1178
           aliases: ["North Las Vegas"]
-        - code: boucit
+        - code: bou
           name: Boulder City
           lat: 35.9783
           lon: -114.8328
@@ -165,16 +165,16 @@ places:
           lon: -117.2352
           aliases: ["Goldfield", "Silver Peak", "Dyer"]
 
-- code: wesnev
-  name: Western Nevada
-  blurb: "Western Nevada — one of Nevada's three macro-regions."
+- code: nnv
+  name: Northern Nevada
+  blurb: "Northern Nevada — one of Nevada's three macro-regions."
   children:
     - code: was
       name: Washoe County
       outline: Washoe
       blurb: "Reno-Sparks and the Truckee Meadows, north to the Black Rock Desert."
       children:
-        - code: ren
+        - code: rno
           name: Reno
           lat: 39.5296
           lon: -119.8138
@@ -184,12 +184,12 @@ places:
           lat: 39.5349
           lon: -119.7526
           aliases: ["Sparks", "Spanish Springs", "Lemmon Valley"]
-        - code: incvil
+        - code: ivl
           name: Incline Village
           lat: 39.2519
           lon: -119.9729
           aliases: ["Incline Village", "Crystal Bay", "Tahoe"]
-        - code: sunval
+        - code: sun
           name: Sun Valley
           lat: 39.6138
           lon: -119.7763
@@ -219,7 +219,7 @@ places:
           lat: 39.2374
           lon: -119.5854
           aliases: ["Dayton", "Mound House"]
-        - code: silspr
+        - code: sil
           name: Silver Springs
           lat: 39.3963
           lon: -119.253
@@ -229,32 +229,32 @@ places:
       outline: Douglas
       blurb: "The Nevada side of Lake Tahoe and the Carson Valley."
       children:
-        - code: min
+        - code: mdn
           name: Minden
           lat: 38.9546
           lon: -119.7663
           aliases: ["Minden", "Gardnerville Ranchos"]
-        - code: gar
+        - code: gdn
           name: Gardnerville
           lat: 38.9407
           lon: -119.7438
           aliases: ["Gardnerville", "Topaz Lake"]
-        - code: sta
+        - code: stl
           name: Stateline
           lat: 38.9661
           lon: -119.9449
           aliases: ["Stateline", "Lake Tahoe NV", "Kingsbury"]
-        - code: zepcov
+        - code: zep
           name: Zephyr Cove
           lat: 38.9899
           lon: -119.944
           aliases: ["Zephyr Cove", "Glenbrook"]
-    - code: carcit
+    - code: car
       name: Carson City County
       outline: Carson City
       blurb: "Nevada's consolidated capital city-county in the Carson Valley."
       children:
-        - code: carcit1
+        - code: cc
           name: Carson City
           lat: 39.1638
           lon: -119.7674
@@ -264,12 +264,12 @@ places:
       outline: Storey
       blurb: "The Comstock: Virginia City and the hills between Reno and Carson."
       children:
-        - code: vircit
+        - code: vc
           name: Virginia City
           lat: 39.3094
           lon: -119.6486
           aliases: ["Virginia City", "Gold Hill", "Silver City"]
-    - code: min1
+    - code: min
       name: Mineral County
       outline: Mineral
       blurb: "West-central Nevada along US-95, anchored by Hawthorne."
@@ -305,11 +305,11 @@ places:
           lon: -118.4788
           aliases: ["Lovelock", "Imlay", "Rye Patch"]
 
-- code: easnev
+- code: env
   name: Eastern Nevada
   blurb: "Eastern Nevada — one of Nevada's three macro-regions."
   children:
-    - code: whipin
+    - code: wpi
       name: White Pine County
       outline: White Pine
       blurb: "East-central Nevada: Ely, the Schell Creek and Snake ranges."
@@ -334,7 +334,7 @@ places:
       outline: Elko
       blurb: "Northeastern Nevada along I-80 and the Snake Range."
       children:
-        - code: elk1
+        - code: eko
           name: Elko
           lat: 40.8324
           lon: -115.7631
@@ -349,7 +349,7 @@ places:
           lat: 41.979
           lon: -114.669
           aliases: ["Jackpot", "Rogerson"]
-        - code: weswen
+        - code: wen
           name: West Wendover
           lat: 40.7391
           lon: -114.0324
@@ -359,7 +359,7 @@ places:
       outline: Eureka
       blurb: "The tri-county mining heart of central Nevada."
       children:
-        - code: eur1
+        - code: eka
           name: Eureka
           lat: 39.5124
           lon: -116.0028
@@ -374,7 +374,7 @@ places:
           lat: 39.4941
           lon: -117.0692
           aliases: ["Austin", "Kingston", "Hickson"]
-        - code: batmou
+        - code: bmt
           name: Battle Mountain
           lat: 40.6405
           lon: -116.9343
@@ -389,7 +389,7 @@ places:
           lat: 40.9735
           lon: -117.7357
           aliases: ["Winnemucca", "Valmy"]
-        - code: parval
+        - code: pv
           name: Paradise Valley
           lat: 41.491
           lon: -117.5337
